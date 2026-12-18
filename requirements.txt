@@ -1,3 +1,4 @@
+# CORE APPLICATION
 streamlit
 fastapi
 uvicorn
@@ -7,36 +8,55 @@ aiofiles
 python-multipart
 pydantic
 python-dotenv
+
+# AI / API
 openai==0.28.0
 google-generativeai
 transformers
 sentence-transformers
 faiss-cpu
+
+# LOCAL MODEL SUPPORT
 ollama
-tensorboard
-tinyaes
+
+# DATA / ANALYTICS
 pandas
-pytesseract
 numpy==1.26.4
+scipy
+tqdm
+openpyxl
+tensorboard
+
+# OCR / IMAGE PROCESSING
+pytesseract
+Pillow
+pillow-heif
 scikit-image
+opencv-python-headless
 shapely
 pyclipper
 imgaug
-tqdm
-openpyxl
+
+# PDF / DOCUMENTS
 PyMuPDF
 python-docx
 pdfplumber
-pillow
-reportlab
 pdf2image
+reportlab
+fpdf2
+
+# VISUALIZATION
 matplotlib
 plotly
-fpdf2
+
+# HTTP
 requests
-torch 
-torchvision 
-torchaudio 
+
+# DEEP LEARNING
+torch
+torchvision
+torchaudio
 ultralytics
-opencv-python-headless
-pillow-heif
+
+# CRYPTOGRAPHY
+tinyaes
