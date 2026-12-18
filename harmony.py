@@ -3775,8 +3775,8 @@ def analyze_with_gemini(tool_prompt):
 
         # ------------ EXISTING FALLBACK MODELS ------------
         ANALYSIS_FALLBACK_MODELS = [
-            "deepseek/deepseek-v4.1-flash-1214",
-            "nvidia/nemotron-3.5-super-vl:free",
+            "openai/gpt-oss-20b",
+            "openai/gpt-oss-120b",
             "qwen/qwen4-35b-a3b",
             "recursive/flint-v1.1:free",
             "openai/gpt-oss-20b",
