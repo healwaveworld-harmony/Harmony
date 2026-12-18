@@ -3564,6 +3564,7 @@ Analyse:
 - Core boxes, moulds, dies, jigs and fixtures.
 - Tooling construction, tool life and maintenance.
 - Tool design strategy and manufacturing cost.
+- CNC mchines required with specifications and recommended dia with drilling, cutting or skimming in depth.
 - Product-specific examples and applications.
 
 Check tooling recommendations against actual material and process.
