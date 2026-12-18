@@ -3994,7 +3994,7 @@ Do not submit an outline, partial report, preview or incomplete answer.
 Do not stop midway through a table, calculation or Mermaid diagram.
 Complete every required section before submitting.
 
-Engineering accuracy, complete coverage and practical usefulness
+Engineering accuracy, complete consolidated report each header 9 coverage, optimize or omit -points or sun headers and practical usefulness
 take priority over unnecessary explanations.
 
 Never manufacture certainty or present assumptions as verified facts.
@@ -4055,7 +4055,7 @@ def analyze_with_gemini(tool_prompt):
                                     "content": prompt_text
                                 }
                             ],
-                            "max_tokens": 3900,
+                            "max_tokens": 4200,
                             "stream": True
                         },
                         timeout=timeout,
