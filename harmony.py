@@ -3520,31 +3520,50 @@ Doer Context:
 {doer_comment}
 
 Focus Area: {focus}
+Provide a full, detailed but token-optimized engineering and industrial analysis using the latest available 2026 information, including:
 
-Provide a full detailed analysis latest 2026 including:
-- Tool design and Pattern Making / Tooling & strategy, part specific suggestions and examples with use case.
-- Raw Material & Casting Machine selection, Moulding Section, machinery requirements, capacities, part specific suggestions and examples with use case.
-- Melting & Pouring, composition, Shakeout + Fettling, strengths, properties, part specific suggestions and examples with use case.
-- Heat Treatment Section, CNC Machining Line Setup with pre and finish machining, part specific suggestions and examples with use case.
-- Balancing Cell, FFT / NVH Validation Lab, Surface Treatment Line, Inspection & QC Section, Packing & Storage suggestions and examples with use case.
-- Categories, types, variants, classifications
-- Working principle and operating mechanism
-- Setup requirements, cost insights, process optimization, Safety, durability and performance considerations suggestions and examples with use case.
-- Sales Strategies, Customer requirements and marketing related information in detail, part specific suggestions.
-- Recommended Plant Layout (Area Wise), Manpower Requirement, Industrial setup, plant layout, production flow suggestions and examples with use case.
-- Technologies involved, advanced methods, automation options with recommended companies, suggestions and examples with use case.
-- Competition, market comparisons, innovation opportunities and names of companies producing same parts. 
+- Product design, Tool Design and Pattern Making: tooling strategy, pattern types, materials, allowances, moulds, dies, jigs, fixtures, part-specific recommendations and practical use cases.
+- Raw Material and Casting Machine Selection: material grades, composition, casting methods, moulding section, machinery requirements, machine capacities, production volumes and part-specific equipment recommendations.
+- Melting and Pouring: furnace selection, charge calculation, chemical composition, melt treatment, pouring systems, gating and risers, temperature control, strengths and material properties, with relevant examples.
+- Shakeout and Fettling: shakeout systems, sand reclamation, shot blasting, cutting, grinding, cleaning, defect prevention and equipment requirements.
+- Heat Treatment: suitable processes, furnace selection, operating requirements, material properties and part-specific recommendations.
+- CNC Machining Line Setup: pre-machining, rough machining, semi-finish machining, finish machining, CNC turning, milling, grinding, machine specifications, tooling, fixtures, cutting parameters and production capacity.
+- Balancing Cell and FFT / NVH Validation Lab: balancing machine types, vibration analysis, testing equipment, operating principles and component-specific validation requirements.
+- Surface Treatment Line: painting, powder coating, plating, anodising, phosphating, passivation and other applicable finishing methods.
+- Inspection and QC Section: dimensional inspection, CMM, gauges, hardness testing, material testing, NDT, surface finish, process capability, calibration and quality documentation.
+- Packing and Storage: cleaning, preservation, packaging methods, material handling, storage conditions and dispatch requirements.
+- Categories, types, variants and classifications of relevant products, materials, processes and machinery.
+- Working principles and operating mechanisms of all recommended machinery and manufacturing processes.
+- Complete industrial setup requirements: machinery, utilities, electrical load, compressed air, civil works, floor area, infrastructure, installation and commissioning.
+- Cost Insights: machinery investment, tooling, utilities, manpower, consumables, operating costs, cost per part, working capital, ROI and payback period. Use INR and distinguish estimates from verified quotations.
+- Process Optimisation: production flow, cycle time, OEE, yield, rejection reduction, bottleneck management, energy efficiency, automation and productivity improvement.
+- Safety, Durability and Performance: machine safety, operator protection, maintenance, material strength, fatigue, wear, corrosion resistance, product reliability and applicable compliance requirements.
+- Sales Strategies and Customer Requirements: target industries, customer segments, OEM requirements, technical specifications, certifications, vendor approvals, pricing, costing, customer acquisition, sales channels, marketing strategy and part-specific value propositions.
+- Recommended Plant Layout (Area Wise): department-wise floor area, machinery placement, production flow, material movement, storage, utilities, maintenance and dispatch. Include a clear process-flow diagram and area-wise plant block-layout diagram.
+- Manpower Requirements: department-wise staffing, operators per shift, engineers, supervisors, quality personnel, maintenance staff and required skills.
+- Technologies and Advanced Methods: CAD/CAM, simulation, robotics, automated material handling, PLC, SCADA, MES, ERP, AI-based inspection, predictive maintenance and Industry 4.0 solutions. Recommend relevant technology providers and equipment manufacturers in India and internationally.
+- Competition and Market Comparison: identify companies producing the same or comparable parts, their product categories, manufacturing capabilities, market positioning, technology benchmarks and competitive advantages.
+- Innovation Opportunities: product redesign, alternative materials, manufacturing improvements, automation, cost reduction, quality improvement and new market opportunities.
+- Final Recommendations: recommended manufacturing route, machinery list, capacities, investment, plant setup, manpower, production targets, procurement priorities, key risks and phased implementation roadmap.
 
-
-Return the entire analysis in a clean, structured engineering format.
+For every relevant section, provide part-specific recommendations, practical examples, operating use cases and suitable alternatives. Recommend only processes and equipment applicable to the actual product.
 
 OUTPUT RULES
-- Use numbered headings and clearly defined sections  
-- Keep paragraphs concise (maximum 3 lines each)  
-- Use tables where comparisons or distributions improve clarity  
-- Maintain a neutral Analyst / CFO briefing tone  
-- No emojis, no casual language, no model identifiers  
-- Use precise, audit-safe wording suitable for regulatory and leadership review  
+
+- Use numbered headings and clearly defined sections.
+- Keep paragraphs concise (maximum 3 lines each).
+- Use tables wherever comparisons, machinery specifications, costs, capacities or manpower distributions improve clarity.
+- Include relevant process-flow and plant-layout diagrams.
+- Use metric units and INR for Indian cost estimates.
+- Use the latest available 2026 information and cite reliable sources where available.
+- Clearly distinguish verified information, indicative estimates, engineering assumptions and supplier confirmation requirements.
+- Never invent machinery specifications, manufacturer names, company capabilities, prices, certifications or market figures.
+- Identify missing technical inputs and state their impact on recommendations.
+- Avoid irrelevant sections and repetitive explanations.
+- Maintain a neutral Analyst / CFO briefing tone.
+- No emojis, casual language or model identifiers.
+- Use precise, audit-safe wording suitable for regulatory, procurement and leadership review.
+- Keep the analysis comprehensive, structured and token-efficient without unnecessary textbook explanations.
 """
 
 def analyze_with_gemini(tool_prompt):
