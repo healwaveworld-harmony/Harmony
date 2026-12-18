@@ -3993,14 +3993,17 @@ FINAL RULE
 Never manufacture certainty or present assumptions as verified facts.
 """
 
+
 def analyze_with_gemini(tool_prompt):
     """
-    Gemini analysis using OpenRouter with automatic fallback models.
-    Uses the SAME retry + fallback structure as analyze_with_openai_deepseek().
+    OpenRouter analysis with existing fallback models.
+    Streaming enabled; existing model order and retry logic preserved.
     """
 
     import streamlit as st
     import time
+    import json
+    import requests
 
     try:
         # ------------ HEADERS ------------
@@ -4014,7 +4017,7 @@ def analyze_with_gemini(tool_prompt):
         # ------------ PROMPT ------------
         gemini_prompt = tool_prompt
 
-        # ========== FALLBACK MODELS ==========
+        # ========== EXISTING FALLBACK MODELS ==========
         ANALYSIS_FALLBACK_MODELS = [
             "openai/gpt-oss-20b",
             "openai/gpt-oss-120b",
@@ -4026,74 +4029,147 @@ def analyze_with_gemini(tool_prompt):
             "anthropic/claude-3-haiku"
         ]
 
-        # ------------ REQUEST FUNCTION ------------
+        # ------------ STREAMING REQUEST FUNCTION ------------
         def call_openrouter(model_name, prompt_text, timeout=120, retries=2):
+
             for attempt in range(retries):
                 try:
-                    # ⭐ YOUR EXACT POST BLOCK ⭐
                     resp = requests.post(
                         "https://openrouter.ai/api/v1/chat/completions",
                         headers=OPENROUTER_HEADERS,
                         json={
                             "model": model_name,
-                            "messages": [{"role": "user", "content": prompt_text}],
-                            "max_tokens": 3900
+                            "messages": [
+                                {
+                                    "role": "user",
+                                    "content": prompt_text
+                                }
+                            ],
+                            "max_tokens": 3900,
+                            "stream": True
                         },
-                        timeout=timeout
+                        timeout=timeout,
+                        stream=True
                     )
-                    # ---------------------------
 
                     if resp.status_code != 200:
-                        raise ValueError(f"HTTP {resp.status_code}: {resp.text[:200]}")
+                        raise ValueError(
+                            f"HTTP {resp.status_code}: {resp.text[:200]}"
+                        )
 
-                    data = resp.json()
-                    output = "".join(
-                        c.get("message", {}).get("content", "") + "\n"
-                        for c in data.get("choices", [])
-                    ).strip()
+                    # ------------ READ STREAM CHUNKS ------------
+                    output_parts = []
+
+                    for line in resp.iter_lines(decode_unicode=True):
+
+                        if not line:
+                            continue
+
+                        if isinstance(line, bytes):
+                            line = line.decode(
+                                "utf-8",
+                                errors="ignore"
+                            )
+
+                        if not line.startswith("data:"):
+                            continue
+
+                        chunk = line[5:].strip()
+
+                        if chunk == "[DONE]":
+                            break
+
+                        try:
+                            event = json.loads(chunk)
+
+                            choices = event.get("choices", [])
+
+                            if choices:
+                                delta = choices[0].get("delta", {})
+                                content = delta.get("content", "")
+
+                                if isinstance(content, str) and content:
+                                    output_parts.append(content)
+
+                        except (ValueError, TypeError):
+                            continue
+
+                    # ------------ COMPLETE RESPONSE ------------
+                    output = "".join(output_parts).strip()
 
                     if not output:
-                        raise ValueError("Empty response from Omnicore")
+                        raise ValueError(
+                            f"Empty streaming response from {model_name}"
+                        )
 
                     return output
 
                 except Exception as e:
+
                     if attempt < retries - 1:
-                        st.warning(f"Retry {attempt+1}/{retries} for {model_name}: {e}")
+                        st.warning(
+                            f"Retry {attempt + 1}/{retries} "
+                            f"for {model_name}: {e}"
+                        )
                         time.sleep(5)
+
                     else:
-                        st.warning(f"Model {model_name} failed: {e}")
+                        st.warning(
+                            f"Model {model_name} failed: {e}"
+                        )
                         return None
 
-        # ========== RUN THROUGH FALLBACK MODELS ==========
+                finally:
+                    if "resp" in locals():
+                        try:
+                            resp.close()
+                        except Exception:
+                            pass
+
+            return None
+
+        # ========== RUN THROUGH EXISTING FALLBACK MODELS ==========
         final_output = None
         used_model = None
 
         for model in ANALYSIS_FALLBACK_MODELS:
-            final_output = call_openrouter(model, gemini_prompt)
+
+            final_output = call_openrouter(
+                model,
+                gemini_prompt
+            )
+
             if final_output:
                 used_model = model
                 break
 
         if not final_output:
-            st.error("⚠ All models (Gemini + fallback models) failed.")
+            st.error(
+                "⚠ All models (Gemini + fallback models) failed."
+            )
             return "Gemini analysis failed."
 
-        # ------------ SAVE & RENDER ------------
+        # ------------ SAVE RESULT ------------
         st.session_state.result = {
             "Omnicore": final_output,
             "Used_Model": used_model
         }
 
+        # ------------ RENDER CHARTS ------------
         try:
             render_charts_from_ai_output(final_output)
+
         except Exception as e:
-            st.warning(f"Chart rendering skipped: {e}")
+            st.warning(
+                f"Chart rendering skipped: {e}"
+            )
 
         return final_output
 
     except Exception as e:
-        st.error(f"Gemini engine crashed: {e}")
+        st.error(
+            f"Gemini engine crashed: {e}"
+        )
         return "Gemini crashed."
 
 
