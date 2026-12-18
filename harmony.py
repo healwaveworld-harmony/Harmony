@@ -3717,7 +3717,7 @@ def analyze_with_gemini(tool_prompt):
                                     "content": prompt_text
                                 }
                             ],
-                            "max_tokens": 3900,
+                            "max_tokens": 4500,
                             "stream": True
                         },
                         timeout=timeout,
