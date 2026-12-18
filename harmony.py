@@ -3878,8 +3878,8 @@ Conclude with:
 - Procurement priorities and implementation roadmap.
 
 TOKEN OPTIMISATION:
-- Target approximately 1,500–2,500 words where project complexity permits.
-- Keep simple projects shorter.
+- Target approximately 2,000–2,900 words where project complexity permits.
+- Keep simple projects shorter and complete 9 headers in short or full as per prompt.
 - Prioritise CNC, tooling, drilling, coolant and plant requirements.
 - Do not repeat specifications across sections.
 - Retain essential formulas, units, safety requirements and diagrams.
@@ -3887,7 +3887,7 @@ TOKEN OPTIMISATION:
 - If necessary, divide a complex report into numbered parts.
 
 FINAL RULE:
-Engineering correctness is more important than report length.
+Engineering correctness is more important than report length but complete nine headers.
 Never manufacture certainty or present assumptions as verified facts.
 """
 
@@ -3935,7 +3935,7 @@ def analyze_with_gemini(tool_prompt):
                         json={
                             "model": model_name,
                             "messages": [{"role": "user", "content": prompt_text}],
-                            "max_tokens": 3800
+                            "max_tokens": 3900
                         },
                         timeout=timeout
                     )
