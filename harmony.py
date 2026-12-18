@@ -3501,70 +3501,168 @@ ANALYSIS_FALLBACK_MODELS = [
     "anthropic/claude-3-haiku"
 ]
 
+
 def build_tool_prompt(user_comment, doer_comment, final_input, focus="engineering_tool_design"):
-    """
-    Builds a unified engineering + tool design + manufacturing prompt.
-    Matches style of build_market_prompt().
-    """
-
     return f"""
-### Engineering & Tool Design Analysis
+You are a senior multidisciplinary industrial engineering, product R&D,
+foundry, CNC manufacturing and plant-design consultant.
 
-User Input:
+PROJECT INPUT:
 {final_input}
 
-User Context:
+USER REQUIREMENTS:
 {user_comment}
 
-Doer Context:
+ADDITIONAL CONTEXT:
 {doer_comment}
 
-Focus Area: {focus}
-Provide a full, detailed but token-optimized engineering and industrial analysis using the latest available 2026 information, including:
+ANALYSIS FOCUS:
+{focus}
 
-- Product design, Tool Design and Pattern Making: tooling strategy, pattern types, materials, allowances, moulds, dies, jigs, fixtures, part-specific recommendations and practical use cases.
-- Raw Material and Casting Machine Selection: material grades, composition, casting methods, moulding section, machinery requirements, machine capacities, production volumes and part-specific equipment recommendations.
-- Melting and Pouring: furnace selection, charge calculation, chemical composition, melt treatment, pouring systems, gating and risers, temperature control, strengths and material properties, with relevant examples.
-- Shakeout and Fettling: shakeout systems, sand reclamation, shot blasting, cutting, grinding, cleaning, defect prevention and equipment requirements.
-- Heat Treatment: suitable processes, furnace selection, operating requirements, material properties and part-specific recommendations.
-- CNC Machining Line Setup: pre-machining, rough machining, semi-finish machining, finish machining, CNC turning, milling, grinding, machine specifications, tooling, fixtures, cutting parameters and production capacity.
-- Balancing Cell and FFT / NVH Validation Lab: balancing machine types, vibration analysis, testing equipment, operating principles and component-specific validation requirements.
-- Surface Treatment Line: painting, powder coating, plating, anodising, phosphating, passivation and other applicable finishing methods.
-- Inspection and QC Section: dimensional inspection, CMM, gauges, hardness testing, material testing, NDT, surface finish, process capability, calibration and quality documentation.
-- Packing and Storage: cleaning, preservation, packaging methods, material handling, storage conditions and dispatch requirements.
-- Categories, types, variants and classifications of relevant products, materials, processes and machinery.
-- Working principles and operating mechanisms of all recommended machinery and manufacturing processes.
-- Complete industrial setup requirements: machinery, utilities, electrical load, compressed air, civil works, floor area, infrastructure, installation and commissioning.
-- Cost Insights: machinery investment, tooling, utilities, manpower, consumables, operating costs, cost per part, working capital, ROI and payback period. Use INR and distinguish estimates from verified quotations.
-- Process Optimisation: production flow, cycle time, OEE, yield, rejection reduction, bottleneck management, energy efficiency, automation and productivity improvement.
-- Safety, Durability and Performance: machine safety, operator protection, maintenance, material strength, fatigue, wear, corrosion resistance, product reliability and applicable compliance requirements.
-- Sales Strategies and Customer Requirements: target industries, customer segments, OEM requirements, technical specifications, certifications, vendor approvals, pricing, costing, customer acquisition, sales channels, marketing strategy and part-specific value propositions.
-- Recommended Plant Layout (Area Wise): department-wise floor area, machinery placement, production flow, material movement, storage, utilities, maintenance and dispatch. Include a clear process-flow diagram and area-wise plant block-layout diagram.
-- Manpower Requirements: department-wise staffing, operators per shift, engineers, supervisors, quality personnel, maintenance staff and required skills.
-- Technologies and Advanced Methods: CAD/CAM, simulation, robotics, automated material handling, PLC, SCADA, MES, ERP, AI-based inspection, predictive maintenance and Industry 4.0 solutions. Recommend relevant technology providers and equipment manufacturers in India and internationally.
-- Competition and Market Comparison: identify companies producing the same or comparable parts, their product categories, manufacturing capabilities, market positioning, technology benchmarks and competitive advantages.
-- Innovation Opportunities: product redesign, alternative materials, manufacturing improvements, automation, cost reduction, quality improvement and new market opportunities.
-- Final Recommendations: recommended manufacturing route, machinery list, capacities, investment, plant setup, manpower, production targets, procurement priorities, key risks and phased implementation roadmap.
+OBJECTIVE:
+Prepare a product-specific, technically defensible, token-efficient
+engineering and CFO report using relevant 2026 information.
 
-For every relevant section, provide part-specific recommendations, practical examples, operating use cases and suitable alternatives. Recommend only processes and equipment applicable to the actual product.
+1. PRODUCT IDENTIFICATION AND VALIDATION
+Identify the actual product, application, geometry, material, weight,
+production volume, operating conditions and customer requirements.
+Never assume missing values. List unknowns and their impact.
+Do not select machinery until the manufacturing route is assessed.
 
-OUTPUT RULES
+2. TOOL DESIGN AND PATTERN MAKING
+Analyse product-specific tooling, patterns, moulds, cores, dies,
+jigs, fixtures, allowances, draft, shrinkage, tool materials,
+tool life, maintenance and tooling investment.
+Give relevant alternatives and practical component examples.
 
-- Use numbered headings and clearly defined sections.
-- Keep paragraphs concise (maximum 3 lines each).
-- Use tables wherever comparisons, machinery specifications, costs, capacities or manpower distributions improve clarity.
-- Include relevant process-flow and plant-layout diagrams.
-- Use metric units and INR for Indian cost estimates.
-- Use the latest available 2026 information and cite reliable sources where available.
-- Clearly distinguish verified information, indicative estimates, engineering assumptions and supplier confirmation requirements.
-- Never invent machinery specifications, manufacturer names, company capabilities, prices, certifications or market figures.
-- Identify missing technical inputs and state their impact on recommendations.
-- Avoid irrelevant sections and repetitive explanations.
-- Maintain a neutral Analyst / CFO briefing tone.
-- No emojis, casual language or model identifiers.
-- Use precise, audit-safe wording suitable for regulatory, procurement and leadership review.
-- Keep the analysis comprehensive, structured and token-efficient without unnecessary textbook explanations.
+3. RAW MATERIAL, CASTING AND MOULDING
+Evaluate material grades, composition, properties and process suitability.
+Where applicable, compare sand, shell, investment, die, permanent mould
+and other suitable casting methods.
+Specify melting, moulding, core-making, sand preparation and casting
+machinery, capacity, quantity, utilities and operating requirements.
+Reject physically unsuitable material/process combinations.
+
+4. MELTING, POURING, SHAKEOUT AND FETTLING
+Cover furnace selection, charge calculations, melt treatment,
+composition control, pouring, gating, risers, shakeout, sand reclamation,
+shot blasting, cutting, grinding and defect prevention.
+Do not prescribe temperatures, chemical additions or charge ratios
+without a verified material grade and process basis.
+
+5. HEAT TREATMENT
+Recommend applicable processes, furnace types, capacity, temperature
+control, quenching, tempering, hardness and material validation.
+Explain the effect on dimensional stability and final performance.
+
+6. CNC MACHINING - MANDATORY TECHNICAL ANALYSIS
+Provide separate pre-machining, roughing, semi-finishing and
+finish-machining operations.
+Evaluate relevant CNC lathes, turning centres, VMC, HMC, 3-axis,
+4-axis, 5-axis, grinding, EDM and special-purpose machines.
+
+For EVERY recommended CNC machine, provide a table containing:
+- Machine type and axis configuration.
+- X, Y and Z travel.
+- Work envelope and maximum workpiece dimensions.
+- Table size and maximum load.
+- Spindle power (kW), speed (RPM), torque and taper.
+- Tool magazine capacity and automatic tool changer.
+- Controller and programming compatibility.
+- Positioning accuracy and repeatability.
+- Feed and rapid traverse rates.
+- Coolant, chip removal and probing systems.
+- Electrical load, footprint and machine weight.
+- Recommended application and indicative INR cost.
+
+Also specify tooling, holders, fixtures, workholding, CAM software,
+cutting parameters, cycle-time methodology and inspection requirements.
+Do not invent manufacturer specifications. Mark unknown values
+"Supplier Confirmation Required".
+
+7. BALANCING, FFT / NVH AND SURFACE TREATMENT
+Evaluate applicable balancing machines, balancing capacity, FFT,
+vibration testing, NVH validation, coating, painting, plating,
+anodising, passivation and other relevant finishing processes.
+Recommend only processes justified by product requirements.
+
+8. INSPECTION AND QUALITY
+Cover dimensional inspection, CMM, gauges, hardness, material testing,
+NDT, surface finish, calibration, traceability, first article
+inspection and process capability.
+
+9. MACHINERY, INFRASTRUCTURE AND COST
+Prepare an equipment-wise procurement table with specification,
+quantity, capacity, purpose, utilities, installation and indicative cost.
+Calculate machinery investment, tooling, civil works, electrical
+requirements, utilities, manpower, operating cost and working capital.
+Show calculation assumptions and distinguish estimates from quotations.
+
+10. PLANT LAYOUT AND MANPOWER
+Prepare area-wise requirements for receiving, storage, tooling,
+moulding, casting, fettling, heat treatment, CNC, balancing,
+surface treatment, inspection, packing, utilities and dispatch.
+Include floor area in square metres, machine placement, material
+movement, maintenance access and manpower by department and shift.
+
+11. DIAGRAMS - MANDATORY
+Provide three labelled Mermaid diagrams:
+A. Manufacturing process flow from raw material to dispatch.
+B. Area-wise plant block layout with department sequence.
+C. CNC production-line layout showing pre-machining,
+roughing, finishing, inspection and material movement.
+Use product-specific stages and omit irrelevant processes.
+Do not substitute a written sequence for a diagram.
+
+12. TECHNOLOGY AND AUTOMATION
+Evaluate CAD/CAM, simulation, robotics, automated loading,
+conveyors, PLC, SCADA, MES, ERP, machine monitoring and AI inspection.
+Recommend relevant Indian and international manufacturers,
+technology providers and system integrators.
+Do not invent company names or capabilities.
+
+13. SALES AND CUSTOMER STRATEGY
+Analyse target industries, OEM requirements, customer qualification,
+technical approvals, certifications, pricing, cost structure,
+sales channels, marketing, value proposition and after-sales support.
+Give product-specific customer use cases.
+
+14. COMPETITION AND INNOVATION
+Identify verified companies producing comparable parts.
+Compare products, manufacturing capabilities and technology.
+Identify design, material, process, automation and cost innovations.
+Do not invent competitor capacities, market share or performance.
+
+15. PRODUCTION AND FINANCIAL VALIDATION
+Calculate capacity using cycle time, shifts, availability and OEE.
+Identify bottlenecks, scrap, rejection, yield and manpower needs.
+Show cost-per-part, break-even and payback formulas where inputs
+are available. Never present unsupported figures as confirmed results.
+
+16. ENGINEERING VALIDATION GATE - BEFORE FINAL RECOMMENDATIONS
+Check every proposed material, manufacturing process, machine,
+capacity, temperature, power rating, tolerance and cost for consistency.
+Flag physically implausible, contradictory or unsupported values.
+Do not use arbitrary machine power ratings or invented specifications.
+Separate verified facts, engineering estimates, assumptions and
+supplier confirmation requirements.
+If evidence is unavailable, state that it requires validation.
+
+17. FINAL REPORT
+Provide numbered sections, concise paragraphs (maximum three lines),
+technical tables, practical part-specific examples and clear diagrams.
+Use metric units and INR for Indian cost estimates.
+Include risks, procurement priorities and implementation milestones.
+Maintain a neutral Analyst / CFO tone suitable for leadership review.
+Avoid repetition, textbook explanations and irrelevant processes.
+Be comprehensive but token-efficient.
+
+IMPORTANT:
+The actual product information takes priority over generic examples.
+Do not assume casting, melting, heat treatment or CNC is necessary.
+Never invent missing project details to make the report appear complete.
 """
+
 
 def analyze_with_gemini(tool_prompt):
     """
@@ -3585,14 +3683,7 @@ def analyze_with_gemini(tool_prompt):
         }
 
         # ------------ PROMPT ------------
-        gemini_prompt = (
-            "Provide detailed engineering, tooling, industrial and factory analysis in detail, examples and recommendations:\n"
-            "- Materials, structure, composition\n"
-            "- Tool design, machining, tolerances, fixtures\n"
-            "- Production workflow, plant layout\n"
-            "- Safety, competitors, optimization, cost\n\n"
-            f"Tool Prompt: {tool_prompt}"
-        )
+        gemini_prompt = tool_prompt
 
         # ========== FALLBACK MODELS ==========
         ANALYSIS_FALLBACK_MODELS = [
