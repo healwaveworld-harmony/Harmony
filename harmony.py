@@ -3796,7 +3796,7 @@ limitations briefly.
 
 FINAL REPORT:
 
-Use numbered headings, compact tables and concise explanations.
+Use numbered headings, compact tables and concise explanations but complete all 9 headers.
 
 Conclude with:
 - Recommended product-specific manufacturing route.
@@ -3866,7 +3866,7 @@ def analyze_with_gemini(tool_prompt):
                         json={
                             "model": model_name,
                             "messages": [{"role": "user", "content": prompt_text}],
-                            "max_tokens": 3600
+                            "max_tokens": 3800
                         },
                         timeout=timeout
                     )
