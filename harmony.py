@@ -1352,163 +1352,438 @@ def send_email(to_email, subject, body, attachment=None, filename="Report.pdf"):
         )
 
 
-import pdfplumber
-from docx import Document
-from pdf2image import convert_from_path
-import pandas as pd 
 
-import numpy as np
-from PIL import Image
+# ============================================================
+# HARMONY BUSINESS INTELLIGENCE V12
+# COMPLETE FILE UPLOAD + OCR MODULE
+# ============================================================
+
+import os
+import io
+import shutil
+import platform
+
 import streamlit as st
+import pytesseract
+import pdfplumber
+import fitz  # PyMuPDF
+import pandas as pd
+
+from docx import Document
+from PIL import Image, ImageOps, ImageEnhance
+
+
+# ============================================================
+# TESSERACT DETECTION
+# Windows Desktop + Streamlit Cloud (Linux)
+# ============================================================
+
+def configure_tesseract():
+
+    windows_tesseract = (
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+    )
+
+    executable = shutil.which("tesseract")
+
+    if not executable and platform.system() == "Windows":
+
+        candidates = [
+            windows_tesseract,
+            r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe"
+        ]
+
+        for path in candidates:
+            if os.path.exists(path):
+                executable = path
+                break
+
+    if executable:
+
+        pytesseract.pytesseract.tesseract_cmd = executable
+
+        try:
+            pytesseract.get_tesseract_version()
+            return True
+
+        except Exception as e:
+            print("Tesseract detection error:", e)
+            return False
+
+    return False
+
+
+TESSERACT_READY = configure_tesseract()
+
+print("Tesseract available:", TESSERACT_READY)
+
+if TESSERACT_READY:
+    print(
+        "Tesseract executable:",
+        pytesseract.pytesseract.tesseract_cmd
+    )
+
+
+# ============================================================
+# IMAGE OCR - PILLOW ONLY
+# No OpenCV / No libGL dependency
+# ============================================================
 
 def ocr_image(img):
+
     try:
-        import cv2
 
-        img_np = np.array(img)
+        # Accept PIL image or file-like object
+        if not isinstance(img, Image.Image):
+            img = Image.open(img)
 
-        if len(img_np.shape) == 2:
-            img_cv = img_np
-        elif img_np.shape[-1] == 4:
-            img_cv = cv2.cvtColor(img_np, cv2.COLOR_RGBA2GRAY)
-        else:
-            img_cv = cv2.cvtColor(img_np, cv2.COLOR_RGB2GRAY)
+        # Correct image orientation
+        img = ImageOps.exif_transpose(img)
 
-        img_cv = cv2.adaptiveThreshold(
-            img_cv,
-            255,
-            cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-            cv2.THRESH_BINARY,
-            31,
-            2
-        )
+        # Convert to grayscale
+        img = img.convert("L")
 
-        img_cv = cv2.resize(
-            img_cv,
-            (1200, 1600),
-            interpolation=cv2.INTER_CUBIC
-        )
+        # Improve contrast
+        img = ImageOps.autocontrast(img)
 
-        custom_config = r'--oem 3 --psm 6'
+        img = ImageEnhance.Contrast(img).enhance(1.5)
 
-        data = pytesseract.image_to_data(
-            img_cv,
-            config=custom_config,
-            output_type=pytesseract.Output.DATAFRAME
-        )
+        # Upscale small images without distorting aspect ratio
+        max_dimension = max(img.size)
 
-        df = data[data.conf > 10].dropna()
+        if max_dimension < 2200:
 
-        if not df.empty:
-            lines = (
-                df.groupby('line_num')['text']
-                .apply(lambda x: ' '.join(x))
-                .tolist()
+            scale = 2200 / max_dimension
+
+            new_width = int(img.width * scale)
+            new_height = int(img.height * scale)
+
+            img = img.resize(
+                (new_width, new_height),
+                Image.Resampling.LANCZOS
             )
-            text = "\n".join(lines)
-        else:
-            processed_img = Image.fromarray(img_cv)
-            text = pytesseract.image_to_string(
-                processed_img,
-                config=custom_config
-            )
+
+        # Tesseract configuration
+        custom_config = r"--oem 3 --psm 6"
+
+        # Run OCR
+        text = pytesseract.image_to_string(
+            img,
+            lang="eng",
+            config=custom_config
+        )
 
         text = " ".join(text.split())
 
-        return text
+        if not text.strip():
+            return ""
+
+        return text.strip()
 
     except Exception as e:
-        st.error(f"❌ Image OCR failed: {e}")
+
+        st.error(
+            f"❌ Image OCR failed: {e}"
+        )
+
         return ""
 
 
+# ============================================================
+# PDF OCR
+# Supports Digital PDFs + Scanned PDFs + Mixed PDFs
+# Uses PyMuPDF instead of Poppler for rendering
+# ============================================================
 
-# --- Helper: OCR for PDFs ---
 def ocr_pdf(pdf_file):
-    full_text = ""
-    try:
-        # First try pdfplumber for structured text & tables
-        with pdfplumber.open(pdf_file) as pdf:
-            for page in pdf.pages:
-                page_text = page.extract_text()
-                if page_text:
-                    full_text += page_text + "\n\n"
 
-        # If no text found → likely scanned → OCR each page
-        if not full_text.strip():
-            if POPPLER_PATH:
-                pages = convert_from_path(
-                    pdf_file,
-                    dpi=150,
-                    poppler_path=POPPLER_PATH
-                )  
-            else:
-               pages = convert_from_path(
-                    pdf_file,
-                    dpi=150
-                )
-            for i, page in enumerate(pages):
-                page = page.resize((1200, 1600))
-                text = ocr_image(page)
-                full_text += f"\n--- Page {i+1} ---\n{text}"
+    full_text = []
+
+    try:
+
+        # Streamlit UploadedFile -> bytes
+        pdf_bytes = pdf_file.getvalue()
+
+        # Open PDF for native text extraction
+        with pdfplumber.open(
+            io.BytesIO(pdf_bytes)
+        ) as pdf:
+
+            # Open same PDF for scanned page rendering
+            document = fitz.open(
+                stream=pdf_bytes,
+                filetype="pdf"
+            )
+
+            try:
+
+                for index, page in enumerate(pdf.pages):
+
+                    # Extract selectable digital text
+                    page_text = page.extract_text() or ""
+
+                    if len(page_text.strip()) >= 30:
+
+                        full_text.append(
+                            f"\n--- Page {index + 1} ---\n"
+                            f"{page_text}"
+                        )
+
+                    else:
+
+                        # Scanned page or page with little text
+                        pdf_page = document[index]
+
+                        # Render page at 2x resolution
+                        pix = pdf_page.get_pixmap(
+                            matrix=fitz.Matrix(2, 2),
+                            alpha=False
+                        )
+
+                        # Convert rendered page to PIL image
+                        image = Image.frombytes(
+                            "RGB",
+                            [pix.width, pix.height],
+                            pix.samples
+                        )
+
+                        # OCR scanned page
+                        scanned_text = ocr_image(image)
+
+                        full_text.append(
+                            f"\n--- Page {index + 1} (OCR) ---\n"
+                            f"{scanned_text}"
+                        )
+
+            finally:
+
+                document.close()
+
+        return "\n\n".join(full_text).strip()
 
     except Exception as e:
-        st.warning(f" PDF OCR failed: {e}")
-    return full_text
 
-# === Streamlit Tabs ===
-tab1, tab2 = st.tabs(["📄 File Upload", "🖊️ Manual Input"])
+        st.error(
+            f"❌ PDF OCR failed: {e}"
+        )
+
+        return ""
+
+
+# ============================================================
+# STREAMLIT FILE UPLOAD TABS
+# ============================================================
+
+tab1, tab2 = st.tabs([
+    "📄 File Upload",
+    "🖊️ Manual Input"
+])
+
+
+# ============================================================
+# TAB 1 - FILE UPLOAD
+# ============================================================
 
 with tab1:
+
     uploaded_file = st.file_uploader(
         "Upload a file",
-        type=["pdf", "docx", "txt", "jpg", "jpeg", "png", "xlsx"]
+        type=[
+            "pdf",
+            "docx",
+            "txt",
+            "jpg",
+            "jpeg",
+            "png",
+            "xlsx"
+        ]
     )
+
     extracted_text = ""
 
     if uploaded_file:
-        file_type = uploaded_file.name.split(".")[-1].lower()
 
-        if file_type == "pdf":
-            extracted_text = ocr_pdf(uploaded_file)
+        file_type = (
+            uploaded_file.name.split(".")[-1].lower()
+        )
 
-        elif file_type == "docx":
-            doc = Document(uploaded_file)
-            extracted_text = "\n".join([para.text for para in doc.paragraphs])
+        try:
 
-        elif file_type == "txt":
-            extracted_text = uploaded_file.read().decode("utf-8", errors="ignore")
+            # ------------------------------------------------
+            # PDF
+            # ------------------------------------------------
 
-        elif file_type in ["jpg", "jpeg", "png"]:
-            img = Image.open(uploaded_file)
-            extracted_text = ocr_image(img)
+            if file_type == "pdf":
 
-         # ----------------- XLSX (NEW) -----------
-        elif file_type == "xlsx":
-            try:
-                # Read ALL sheets
-                xls = pd.ExcelFile(uploaded_file)
-                excel_text = ""
+                with st.spinner("Extracting PDF content..."):
 
-                for sheet in xls.sheet_names:
-                    df = pd.read_excel(uploaded_file, sheet_name=sheet, dtype=str)
-                    df = df.fillna("")  # avoid NaN
+                    extracted_text = ocr_pdf(
+                        uploaded_file
+                    )
 
-                    excel_text += f"\n=== Sheet: {sheet} ===\n"
-                    excel_text += df.to_string(index=False)
-                    excel_text += "\n\n"
+            # ------------------------------------------------
+            # DOCX
+            # ------------------------------------------------
 
-                extracted_text = excel_text.strip()
+            elif file_type == "docx":
 
-            except Exception as e:
-                st.error(f"❌ Excel Read Error: {e}")
-                extracted_text = ""    
+                docx_bytes = io.BytesIO(
+                    uploaded_file.getvalue()
+                )
 
-        # Automatically populate the Harmony input box
-        st.session_state['input_text'] = extracted_text
+                doc = Document(docx_bytes)
+
+                extracted_text = "\n".join(
+                    para.text
+                    for para in doc.paragraphs
+                )
+
+                # Also extract table content
+                for table in doc.tables:
+
+                    for row in table.rows:
+
+                        row_text = " | ".join(
+                            cell.text
+                            for cell in row.cells
+                        )
+
+                        extracted_text += (
+                            "\n" + row_text
+                        )
+
+            # ------------------------------------------------
+            # TXT
+            # ------------------------------------------------
+
+            elif file_type == "txt":
+
+                extracted_text = (
+                    uploaded_file.getvalue()
+                    .decode(
+                        "utf-8",
+                        errors="ignore"
+                    )
+                )
+
+            # ------------------------------------------------
+            # IMAGE OCR
+            # ------------------------------------------------
+
+            elif file_type in [
+                "jpg",
+                "jpeg",
+                "png"
+            ]:
+
+                image_bytes = io.BytesIO(
+                    uploaded_file.getvalue()
+                )
+
+                img = Image.open(image_bytes)
+
+                with st.spinner("Processing image OCR..."):
+
+                    extracted_text = ocr_image(img)
+
+            # ------------------------------------------------
+            # XLSX - ALL SHEETS
+            # ------------------------------------------------
+
+            elif file_type == "xlsx":
+
+                try:
+
+                    excel_bytes = io.BytesIO(
+                        uploaded_file.getvalue()
+                    )
+
+                    xls = pd.ExcelFile(
+                        excel_bytes,
+                        engine="openpyxl"
+                    )
+
+                    excel_text = []
+
+                    for sheet in xls.sheet_names:
+
+                        df = pd.read_excel(
+                            xls,
+                            sheet_name=sheet,
+                            dtype=str
+                        )
+
+                        df = df.fillna("")
+
+                        excel_text.append(
+                            f"\n=== Sheet: {sheet} ===\n"
+                        )
+
+                        excel_text.append(
+                            df.to_string(index=False)
+                        )
+
+                    extracted_text = "\n\n".join(
+                        excel_text
+                    ).strip()
+
+                except Exception as e:
+
+                    st.error(
+                        f"❌ Excel Read Error: {e}"
+                    )
+
+                    extracted_text = ""
+
+            # ------------------------------------------------
+            # DISPLAY EXTRACTION STATUS
+            # ------------------------------------------------
+
+            if extracted_text.strip():
+
+                st.success(
+                    "✅ File content extracted successfully."
+                )
+
+                st.caption(
+                    f"Extracted characters: {len(extracted_text):,}"
+                )
+
+            else:
+
+                st.warning(
+                    "No readable text was extracted. "
+                    "Check the document quality or OCR availability."
+                )
+
+        except Exception as e:
+
+            st.error(
+                f"❌ File Processing Error: {e}"
+            )
+
+            extracted_text = ""
+
+        # Populate Harmony input
+        st.session_state["input_text"] = extracted_text
+
+
+# ============================================================
+# TAB 2 - MANUAL INPUT
+# ============================================================
 
 with tab2:
-    manual_input = st.text_area("📝 Enter Text Manually", height=150, key='input_text')
+
+    manual_input = st.text_area(
+        "📝 Enter Text Manually",
+        height=150,
+        key="input_text"
+    )
+
+
+# ============================================================
+# END OF FILE UPLOAD + OCR MODULE
+# ============================================================
 
 # === Harmony Input Text Area ===
 st.subheader("📥 Harmony Input Text")
