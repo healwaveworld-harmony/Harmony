@@ -3570,15 +3570,13 @@ ANALYSIS_FALLBACK_MODELS = [
     "anthropic/claude-3-haiku"
 ]
 
-
 def build_tool_prompt(user_comment, doer_comment, final_input, focus="engineering_tool_design"):
     return f"""
 ROLE:
-Act as a senior industrial and manufacturing engineer specialising in
-product engineering, metallurgy, tooling, CNC machining, plant setup,
-automation, quality and production economics.
+Act as a senior industrial engineer specialising in product engineering,
+CNC machining, metallurgy, tooling, plant setup, quality and automation.
 
-PROJECT INFORMATION:
+PROJECT:
 {final_input}
 
 USER REQUIREMENTS:
@@ -3587,22 +3585,23 @@ USER REQUIREMENTS:
 ADDITIONAL CONTEXT:
 {doer_comment}
 
-ANALYSIS FOCUS:
+FOCUS:
 {focus}
 
 OBJECTIVE:
-Prepare a concise, technically accurate, product-specific engineering
-and manufacturing report using relevant 2026 information.
+Prepare a technically accurate, product-specific engineering report.
 
-RULES:
-- Never invent product, material, machine or supplier specifications.
-- Do not assume every product requires casting or CNC machining.
-- Include only processes relevant to the actual product.
-- Use metric units and INR for Indian cost estimates.
-- Avoid unnecessary theory, repetition and repeated None entries.
+GLOBAL RULES:
+- Complete ALL NINE numbered sections in every report.
+- Never stop after one section to over-expand it.
+- Prioritise CNC machining and engineering validation.
+- Keep other sections concise but technically complete.
+- Never invent material, machine, supplier or process specifications.
+- Use metric units and INR for Indian estimates.
 - Do not create Available Information or Missing Information tables.
-- Mention critical unknowns briefly in the relevant section.
-- Distinguish verified facts, engineering estimates and supplier-confirmation items.
+- Avoid repeated None entries and unnecessary theory.
+- Include only processes relevant to the actual product.
+- Mark unverified values as estimates or supplier confirmation required.
 
 ==================================================
 1. PRODUCT ENGINEERING AND MANUFACTURING ROUTE
@@ -3610,227 +3609,225 @@ RULES:
 
 Identify:
 - Product, application, geometry and dimensions.
-- Material grade, weight and mechanical properties.
-- Production volume and operating conditions.
-- Critical dimensions, tolerances and surface finish.
-- Customer specifications and quality requirements.
+- Material, weight and operating conditions.
+- Production volume and critical tolerances.
+- Surface finish and customer requirements.
 
-Recommend the most suitable manufacturing route:
-Casting, forging, fabrication, machining, moulding or alternatives.
+Recommend the suitable manufacturing route:
+Casting, forging, fabrication, moulding, machining or alternatives.
 
-Explain why the selected process is suitable and identify important
-design, material and production constraints.
+Briefly justify the selected route and identify important design
+and production constraints.
 
 ==================================================
 2. TOOLING, RAW MATERIAL AND METALLURGY
 ==================================================
 
 Cover applicable requirements:
-- Raw material grades and material specifications.
-- Pattern, mould, die, core box, jig and fixture design.
-- Shrinkage, draft and machining allowances where applicable.
-- Casting, moulding, melting and pouring requirements.
-- Heat treatment and hardness requirements.
+- Material grades and properties.
+- Pattern, mould, die, jig and fixture requirements.
+- Shrinkage, draft and machining allowances.
+- Casting, moulding, melting and pouring.
+- Heat treatment, hardness and stress relief.
 - Tool construction, tool life and maintenance.
 
-For foundry operations, cover furnace selection, charge preparation,
-gating, risers, shakeout, fettling and defect prevention.
+For foundry products, briefly cover furnace selection, gating,
+risers, shakeout, fettling and defect prevention.
 
-Match every process and heat-treatment recommendation to the actual
-material. Never assign generic temperatures or material properties.
+Match every process and heat-treatment recommendation to the
+actual material. Do not assume casting or generic heat-treatment cycles.
 
 ==================================================
-3. CNC MACHINES AND MACHINING PROCESS
+3. CNC MACHINES AND MACHINING ENGINEERING
+HIGHEST PRIORITY
 ==================================================
 
-Analyse the complete machining sequence:
+Explain the recommended machining sequence:
+- Raw material preparation and component loading.
+- Workholding, facing and centre drilling.
+- Pilot drilling, drilling and deep-hole drilling.
+- Roughing, semi-finishing and finishing.
+- Boring, reaming, tapping and threading.
+- Milling, turning, grooving and profiling.
+- Grinding and final inspection.
 
-A. Raw material preparation
-B. Component loading and workholding
-C. Facing and pre-machining
-D. Centre drilling and pilot drilling
-E. Drilling, deep-hole drilling and boring
-F. Rough machining
-G. Semi-finish and finish machining
-H. Threading, tapping, reaming and countersinking
-I. Milling, turning, grooving and profiling
-J. Grinding and final finishing
-K. Dimensional inspection
-
-Select suitable machines where relevant:
+Select relevant machines:
 - CNC lathe and turning centre.
 - 3-axis, 4-axis and 5-axis VMC.
 - HMC and gantry machining centre.
 - CNC drilling and boring machines.
 - CNC grinding, EDM and special-purpose machines.
 
-FOR EACH RECOMMENDED MACHINE, PROVIDE:
+FOR EACH IMPORTANT RECOMMENDED MACHINE, PROVIDE:
 
 Machine type | Axes | X/Y/Z travel | Work envelope |
-Table size and load | Spindle power | RPM | Torque |
-Spindle taper | Tool magazine | ATC | Controller |
-Positioning accuracy | Repeatability | Cutting feed |
-Rapid traverse | Coolant system | Chip evacuation |
-Electrical load | Footprint | Application | Indicative INR cost.
+Table size/load | Spindle power | RPM | Torque |
+Taper | Tool magazine/ATC | Controller |
+Positioning accuracy | Repeatability |
+Cutting feed | Rapid traverse |
+Coolant | Chip evacuation |
+Electrical load | Application | Indicative INR cost.
 
-CNC TECHNICAL DETAILS:
+CNC ENGINEERING PARAMETERS:
 
 Specify where applicable:
-- Recommended cutting tool and drill diameters.
-- Hole diameter, depth and tolerance.
+- Drill diameter and hole diameter.
+- Hole depth, tolerance and surface finish.
 - Pilot drill and final drill selection.
-- Drilling cycle and peck-drilling requirements.
-- Boring, reaming and tapping requirements.
-- Cutting speed, spindle RPM and feed rate.
+- Peck drilling and deep-hole drilling cycles.
+- Boring, reaming, tapping and countersinking.
+- Cutting speed, spindle RPM and feed.
 - Depth and width of cut.
-- Tool material, coating and insert selection.
-- Tool holder, workholding and fixture requirements.
-- Coolant type, concentration, delivery and filtration.
-- Through-tool coolant or external flood coolant suitability.
-- Chip removal, lubrication and thermal control.
-- Machine zero setting, tool offsets and work offsets.
-- Component alignment, clamping and setup procedure.
-- CAD/CAM, G-code, simulation and post-processor requirements.
-- Estimated cycle time and tool life.
+- Carbide/HSS tool selection, inserts and coatings.
+- Tool holders, fixtures, clamping and locating.
+- Coolant type, concentration, pressure and delivery.
+- Through-tool coolant versus flood coolant.
+- Chip evacuation, filtration and thermal control.
+- Tool offsets, work offsets and machine zero.
+- CAD/CAM, G-code, simulation and post-processors.
+- Cycle time and tool-life estimates.
 
-Use these formulas where inputs are available:
+Use formulas when input data permits:
 
 RPM = (1000 × Cutting Speed) / (π × Tool Diameter)
 
-Feed Rate = RPM × Number of Teeth × Feed per Tooth
+Milling Feed = RPM × Number of Teeth × Feed per Tooth
 
-For drilling, use the appropriate feed-per-revolution calculation.
+Drilling Feed = RPM × Feed per Revolution
 
-Show numerical examples only when material, tool and process inputs
-are available. Label estimates and require trial validation.
+Show numerical examples only when material and tooling inputs
+are available. Clearly label estimates.
 
-Validate machine capability against component size, tolerance,
-spindle power, torque and production requirements.
+Validate machine size, travel, spindle power, torque, workholding
+and accuracy against the component requirements.
 
-Never invent machine specifications or claim unsupported tolerances.
+Never invent manufacturer specifications or finished-part tolerances.
 
 ==================================================
-4. CNC TOOLING, COOLANT AND PRODUCTION SETUP
+4. CNC TOOLING, COOLANT AND MACHINE SETUP
+HIGHEST PRIORITY
 ==================================================
 
-Prepare a practical setup recommendation covering:
-- Tool list with recommended diameters and applications.
-- Drill bits, carbide tools, inserts, holders and coatings.
+Provide a practical setup recommendation:
+
+- Tool list with diameters and applications.
+- Drill bits, carbide tools, inserts and holders.
 - Tool presetting and tool-life monitoring.
-- Fixtures, vices, chucks, clamps and locating systems.
-- Coolant tank, pump, pressure, filtration and maintenance.
+- Vices, chucks, fixtures, clamps and locating systems.
+- Coolant tank, pump, pressure and filtration.
 - Chip conveyors and swarf management.
-- Machine installation and foundation requirements.
-- Electrical, compressed air and utility connections.
-- Tool offsets, work offsets and initial trial machining.
-- First-piece approval and repeatability checks.
+- Foundation, electrical and compressed-air requirements.
+- Machine alignment and installation.
+- Tool offsets, work offsets and setup procedure.
+- Trial machining and first-piece approval.
 
-Explain how setup time, tool changes, coolant management and
-workholding affect productivity and machining quality.
+Explain how setup, clamping, coolant and tool changes affect
+accuracy, cycle time and productivity.
 
 ==================================================
-5. QUALITY, TESTING AND FINISHING
+5. QUALITY, INSPECTION AND FINISHING
 ==================================================
 
-Recommend applicable inspection equipment:
+Recommend applicable equipment:
 - CMM, micrometers, bore gauges and height gauges.
 - Vernier calipers and dial indicators.
-- Surface roughness testers.
-- Hardness testing and material verification.
-- UT, MPI, DPI and radiography where appropriate.
+- Surface roughness and hardness testers.
+- Material verification and spectrometry.
+- UT, MPI, DPI and radiography where applicable.
 - Balancing, FFT and vibration testing where required.
-- Painting, plating, powder coating and other surface treatments.
+- Painting, plating, powder coating and surface treatment.
 
-Specify inspection stages, measurement methods, tolerances,
-surface finish and acceptance criteria.
-
-Match each inspection method to the actual component requirements.
+Specify important inspection stages, tolerances and acceptance
+criteria. Match inspection methods to component requirements.
 
 ==================================================
 6. PLANT SETUP, MACHINERY AND UTILITIES
+COMPACT COVERAGE
 ==================================================
 
-Prepare a practical plant setup plan covering applicable departments:
-- Raw material receiving and storage.
-- Tool room and tooling preparation.
-- Foundry and heat treatment, where applicable.
-- CNC machining and finishing.
-- Inspection and quality control.
-- Maintenance, utilities and consumables.
-- Packing, finished goods and dispatch.
+Prepare an indicative plant setup using only applicable departments.
 
-Provide:
-- Equipment and department placement.
-- Indicative area in square metres.
-- Material and component movement.
+Cover:
+- Raw material and finished goods storage.
+- Tool room and tooling preparation.
+- Foundry and heat treatment, if required.
+- CNC machining and finishing.
+- Quality inspection.
+- Maintenance and utilities.
+- Packing and dispatch.
+
+Use ONE compact table:
+
+Department | Main Equipment | Indicative Area (m²) |
+Utilities | Manpower/Shift.
+
+Also provide:
+- Overall production flow and material movement.
 - Machine installation and maintenance clearances.
 - Electrical load, compressed air and coolant requirements.
-- Manpower per shift.
-- Production flow and safety requirements.
+- Essential safety and maintenance provisions.
 
-Create a procurement table:
+Avoid lengthy building descriptions and arbitrary floor areas.
+Base indicative area on equipment footprint, access and material flow.
 
-Equipment | Specification | Quantity | Capacity |
-Application | Indicative INR Cost | Manufacturer |
-Installation and Service | Verification Status.
+Add a compact procurement table:
 
-Use real manufacturers and identifiable machine models only.
-Do not invent quotations or supplier capabilities.
+Equipment | Essential Specification | Quantity |
+Application | Indicative INR Cost | Verification Status.
+
+Recommend identifiable manufacturers/models only when verifiable.
+Do not invent quotations.
 
 ==================================================
-7. AUTOMATION, CAPACITY AND FINANCIAL FEASIBILITY
+7. AUTOMATION, PRODUCTION CAPACITY AND FINANCIALS
 ==================================================
 
-Evaluate relevant:
+Briefly evaluate relevant:
 - CNC automation and robotic loading.
 - Pallet systems and conveyors.
 - PLC, SCADA and MES.
-- CAD/CAM and production simulation.
+- CAD/CAM and simulation.
 - Machine monitoring and predictive maintenance.
-- AI inspection and production tracking.
 
-Calculate where inputs permit:
+Calculate where data permits:
 - Machinery and tooling investment.
 - Installation, civil and electrical costs.
-- Manpower, power and coolant costs.
-- Maintenance and consumables.
+- Manpower, power and coolant expenses.
 - Machine-hour cost and cost per component.
 - Cycle time and shift capacity.
-- Machine utilisation and OEE.
-- Scrap, rejection and rework.
+- Utilisation, OEE, rejection and rework.
 - Working capital, break-even and payback.
 
-Show calculation assumptions and formulas.
-Check totals independently. Use INR for Indian estimates.
-Never present estimates as supplier quotations.
+Show essential formulas and assumptions.
+Check totals. Use INR. Never present estimates as quotations.
 
 ==================================================
 8. MANUFACTURING DIAGRAMS AND IMPLEMENTATION
 ==================================================
 
-Generate three complete Mermaid diagrams:
+Provide THREE compact, complete Mermaid diagrams:
 
 A. Manufacturing process flow:
 Raw material to finished component and dispatch.
 
 B. Plant layout:
-Departments, equipment areas and material movement.
+Main departments and material movement.
 
 C. CNC production flow:
-Loading, setup, drilling, roughing, finishing,
-inspection and finished component movement.
+Loading → Setup → Drilling → Roughing → Finishing
+→ Inspection → Finished component.
 
-Rules:
-- Use valid, complete Mermaid syntax.
-- Use labelled nodes and directional arrows.
-- Show rework and rejection routes where applicable.
-- Match diagrams to the actual manufacturing process.
-- Exclude irrelevant operations.
-- Never leave incomplete diagrams or code blocks.
+Diagram rules:
+- Valid Mermaid syntax.
+- Complete opening and closing syntax.
+- Label nodes and directional arrows.
+- Include rework/rejection where applicable.
+- Exclude irrelevant manufacturing processes.
+- Keep diagrams compact without omitting essential stages.
 
-Provide a phased implementation roadmap:
-1. Engineering and drawing validation.
-2. Machine and tooling selection.
+Provide a concise implementation roadmap:
+1. Drawing and engineering validation.
+2. Machine and tooling procurement.
 3. Plant preparation and installation.
 4. Trial production and process validation.
 5. Quality approval and production launch.
@@ -3838,58 +3835,89 @@ Provide a phased implementation roadmap:
 
 ==================================================
 9. ENGINEERING VALIDATION AND FINAL RECOMMENDATIONS
+HIGHEST PRIORITY
 ==================================================
 
-Validate:
-- Product and material compatibility.
-- Manufacturing route and process feasibility.
-- Tool and drill diameter suitability.
-- Cutting speed, RPM and feed calculations.
-- Coolant and chip-management requirements.
-- Machine capacity, power, torque and dimensions.
-- Controller and machine identity.
-- Tolerances and inspection methods.
-- Plant area, utilities and manpower.
-- Production capacity and financial calculations.
-- Diagram completeness and process consistency.
+Perform a final technical check of:
 
-Classify important findings as:
+PRODUCT:
+- Material and manufacturing compatibility.
+- Product dimensions and critical tolerances.
+
+CNC:
+- Drill and tool diameter suitability.
+- Hole depth and machining sequence.
+- RPM, feed, cutting speed and depth of cut.
+- Spindle power, torque and machine capacity.
+- Coolant, chip evacuation and tool selection.
+- Controller, machine identity and configuration.
+- Positioning accuracy versus repeatability.
+
+PLANT:
+- Machine footprint and installation.
+- Utilities, manpower and production flow.
+- Capacity and financial calculations.
+
+QUALITY:
+- Inspection equipment and tolerance suitability.
+- Material verification and process acceptance.
+
+DIAGRAMS:
+- Complete syntax and consistency with the proposed route.
+
+Classify important findings:
 VERIFIED
 ENGINEERING ESTIMATE
 PRELIMINARY
 SUPPLIER CONFIRMATION REQUIRED
 NOT DETERMINABLE
 
-Remove unsupported recommendations and explain important technical
-limitations briefly.
+Remove unsupported recommendations.
+Explain critical technical limitations briefly.
 
-FINAL REPORT:
-
-Use numbered headings, compact tables and concise explanations but complete all 9 headers.
-
-Conclude with:
-- Recommended product-specific manufacturing route.
-- CNC machines and essential specifications.
-- Drill, tooling and coolant recommendations.
+FINAL RECOMMENDATIONS:
+Summarise:
+- Manufacturing route.
+- CNC machine selection and specifications.
+- Drilling, tooling and coolant.
 - Machine setup and machining sequence.
-- Plant area, utilities and manpower.
-- Production capacity and investment.
-- Major engineering risks.
-- Procurement priorities and implementation roadmap.
+- Quality and engineering risks.
+- Plant requirements and manpower.
+- Investment and production capacity.
+- Procurement and implementation priorities.
 
-TOKEN OPTIMISATION:
-- Target approximately 2,000–2,900 words where project complexity permits.
-- Keep simple projects shorter and complete 9 headers in short or full as per prompt.
-- Prioritise CNC, tooling, drilling, coolant and plant requirements.
-- Do not repeat specifications across sections.
-- Retain essential formulas, units, safety requirements and diagrams.
-- Do not truncate tables, calculations or Mermaid diagrams.
-- If necessary, divide a complex report into numbered parts.
+==================================================
+OUTPUT CONTROL - CRITICAL
+==================================================
+
+1. ALWAYS complete all nine numbered headings.
+2. Never stop at Section 6 or omit Sections 7, 8 or 9.
+3. Target approximately 2,400–3,000 OUTPUT TOKENS,
+   not words, when the project requires detailed analysis.
+4. Keep Sections 3, 4 and 9 detailed.
+5. Keep Sections 1, 2, 5, 6 and 7 concise but complete.
+6. Keep Section 8 diagrams compact and valid.
+7. Do not repeat machine specifications or calculations.
+8. Use compact tables instead of long paragraphs.
+9. Do not generate unnecessary background explanations.
+10. Complete all headings before expanding optional details.
+11. If the output limit is approaching, shorten descriptions,
+    examples and secondary details first.
+12. Never remove CNC engineering checks, essential units,
+    formulas, safety requirements or the final validation.
+13. Do not end midway through a table or Mermaid diagram.
+
+FINAL COMPLETENESS CHECK:
+Before submitting, confirm that Sections 1–9 are all present,
+including all three diagrams and the final engineering validation.
+
+Engineering accuracy and complete section coverage are more
+important than lengthy explanations.
 
 FINAL RULE:
-Engineering correctness is more important than report length but complete nine headers.
 Never manufacture certainty or present assumptions as verified facts.
 """
+
 
 def analyze_with_gemini(tool_prompt):
     """
