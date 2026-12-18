@@ -3892,7 +3892,7 @@ OUTPUT CONTROL - CRITICAL
 
 1. ALWAYS complete all nine numbered headings.
 2. Never stop at Section 6 or omit Sections 7, 8 or 9.
-3. Target approximately 2,400–3,000 OUTPUT TOKENS,
+3. Target approximately 2,800–3,700 OUTPUT TOKENS,
    not words, when the project requires detailed analysis.
 4. Keep Sections 3, 4 and 9 detailed.
 5. Keep Sections 1, 2, 5, 6 and 7 concise but complete.
@@ -3975,12 +3975,12 @@ Do not accept supplier claims without evidence.
 Do not present estimates as verified specifications.
 
 DIAGRAMS:
-Provide three compact, valid and complete Mermaid diagrams.
+Provide three compact, valid and complete Mermaid diagrams with headnames.
 Do not repeat lengthy descriptions already covered in Sections 1–7.
 
 FINAL COMPLETENESS:
 Before submitting, verify that all nine headings exist.
-Section 9 must always contain engineering checks and final recommendations.
+Section 9 must always contain engineering checks and final recommendations and 2-3 line technicals with 5 company names manufacturing the part and technicals used.
 
 If space becomes limited, shorten explanations and secondary examples.
 Never omit a numbered section, diagram or final validation.
