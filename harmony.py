@@ -3576,179 +3576,91 @@ def build_tool_prompt(
     doer_comment: str,
     final_input: str,
     focus: str = "engineering_tool_design",
+    max_output_tokens: int = 3900,
 ) -> str:
-    """Build a structured 9-section industrial engineering prompt for OpenRouter.
+    """Build a final, CNC-detailed, OpenRouter-safe 9-section engineering prompt.
 
-    Keeps sections 1, 2, 5, 6, 7, 8, and 9 focused at 5-7 core points each while
-    preserving full CNC machining, tooling, setup, calculation, and table depth
-    in Sections 3 and 4.
+    Enforces all 9 numbered headers inside a <=3900 output-token ceiling while
+    requiring concrete machining parameters, G-code/datum controls, compact tables,
+    and flat bullets (no nested sub-points).
     """
-    return f"""SYSTEM / ROLE DIRECTIVE:
-Act as a senior industrial engineer specializing in product engineering, manufacturing,
-CNC machining, metallurgy, tooling, plant design, quality control, automation, and
-industrial financial analysis. Produce a complete, technically accurate, OpenRouter-ready
-engineering report that guides design review, machine selection, plant planning, and
-procurement.
+    token_cap = min(int(max_output_tokens), 3900)
+    return f"""ROLE: Senior industrial, metallurgical, and CNC manufacturing engineer. Deliver a complete, structured, CNC-detailed engineering report covering ALL 9 numbered sections in ONE response within ~{token_cap} output tokens (hard cap: 3900).
 
-INPUTS:
-- Project / Final Input: {final_input}
-- User Requirements: {user_comment}
-- Additional Context: {doer_comment}
-- Focus Area: {focus}
+PROJECT: {final_input}
+USER_REQUIREMENTS: {user_comment}
+ADDITIONAL_CONTEXT: {doer_comment}
+FOCUS: {focus}
 
-STRICT OUTPUT & OPENROUTER COMPLETION RULES:
-1. Output ALL NINE numbered sections (1 through 9) in a single response. Never omit,
-   merge, skip, summarize away, or truncate any section.
-2. For Sections 1, 2, 5, 6, 7, 8, and 9, structure each section around 5 to 7 concise,
-   high-signal points (plus any required tables or Mermaid diagrams).
-3. For Sections 3 and 4 (CNC machining, tooling, coolant, and setup), keep FULL technical
-   depth, sequences, formulas, tables, and validation criteria—do not compress them.
-4. Never use placeholders ("refer to previous section", "details available on request",
-   "to be completed") or outlines in place of engineering content.
-5. Distinguish VERIFIED specifications, ENGINEERING ESTIMATE, PRELIMINARY,
-   SUPPLIER CONFIRMATION REQUIRED, and NOT DETERMINABLE. Never fabricate models,
-   vendors, quotes, certifications, or material properties.
-6. Use UTF-8 text, metric units, and INR for Indian cost estimates with standard spacing
-   (e.g., 200 °C, 30 mm, 150 bar, ±0.01 mm, 1.6 µm Ra). Avoid corrupted characters
-   or decorative fluff.
+HARD COMPLETION & FORMATTING RULES:
+1. Output headers # 1 through # 9 in exact order; NEVER truncate, skip, or stop before # 9.
+2. Flat bullets only (NO nested sub-points, NO filler prose). Keep # 1, # 2, # 5, # 6, # 7, # 8, and # 9 to 5-6 concise bullets each (plus only the specified tables/diagrams).
+3. Prioritize CNC engineering depth in # 3 and # 4 using compact markdown tables, explicit cutting/setup parameters, and verified/estimated tags.
+4. Tag every technical/cost claim: VERIFIED, ENGINEERING ESTIMATE, PRELIMINARY, SUPPLIER CONFIRMATION REQUIRED, or NOT DETERMINABLE. Never fabricate OEM models, quotes, standards, or test results.
+5. Use metric units and INR with normal spaces (200 °C, 30 mm, 150 bar, ±0.02 mm, 1.6 µm Ra). Write formulas in plain text (no \\( \\) or \\[ \\]).
+6. Reconcile any material, dimension, or heat-treat contradictions from the input before recommending procurement.
 
-==================================================
-1. PRODUCT ENGINEERING AND MANUFACTURING ROUTE (5-7 POINTS)
-==================================================
-Present 5-7 structured points covering:
-1. Product identity, application, duty cycle, and operating envelope (pressure, temp, flow/speed).
-2. Envelope dimensions, geometry, mass, and major sub-component breakdown.
-3. Material grades, standards, and suitability vs. customer/volume requirements.
-4. Critical dimensions, GD&T/tolerances, and surface finish targets.
-5. Recommended manufacturing route per component (casting, forging, fabrication, molding, machining).
-6. Raw-to-finished sequence, justification, and key DFM/material constraints.
-7. (Optional if applicable) Make-vs-buy boundaries and regulatory/compliance notes.
+# 1. PRODUCT ENGINEERING AND MANUFACTURING ROUTE
+- Product identity, duty cycle, flow/pressure/temperature/speed envelope, and thermal-shock limits.
+- Envelope dimensions, dry mass, and major sub-component breakdown.
+- Material grades, standards reconciliation, and corrosion/thermal suitability.
+- Critical GD&T, bore/shaft fits, and surface-finish targets (Ra).
+- Manufacturing route per component (casting, forging, fabrication, CNC, finishing) and end-to-end sequence.
+- Key DFM constraints, make-vs-buy boundaries, and applicable compliance standards.
 
-==================================================
-2. TOOLING, RAW MATERIAL AND METALLURGY (5-7 POINTS)
-==================================================
-Present 5-7 structured points covering:
-1. Raw material standards, chemical/mechanical properties, and procurement controls.
-2. Incoming material inspection, heat-lot traceability, and defect prevention.
-3. Patterns, molds, dies, jigs, and fixtures required for the chosen route.
-4. Shrinkage allowances, draft angles, machining stock, and datum schemes.
-5. Material-matched thermal/forming cycles (no generic heat-treat recipes).
-6. Hardness targets, stress relief, and metallurgical verification criteria.
-7. Tool construction, coatings, reconditioning intervals, and expected tool life.
+# 2. TOOLING, RAW MATERIAL AND METALLURGY
+- Compact material table: Component | Grade/Standard | Target Hardness/Condition | Status.
+- Incoming inspection (XRF/AAS, UT/NDT), heat-lot traceability, and controlled storage.
+- Patterns, dies, molds, shrinkage/draft allowances, and machining stock.
+- Alloy-matched heat-treatment and stress-relief cycles (flag incompatible recipes).
+- Tool substrates, coatings, wear limits, and reconditioning intervals.
 
-==================================================
-3. CNC MACHINES AND MACHINING ENGINEERING (FULL TECHNICAL DETAIL)
-==================================================
-Provide the complete component-wise machining sequence:
-- Raw material preparation and loading; facing and center drilling.
-- Pilot drilling, final drilling, and deep-hole/peck cycles where required.
-- Roughing, semi-finishing, and finishing passes.
-- Boring, reaming, tapping, threading, grooving, profiling, and grinding.
-- In-cycle gauging, component inspection, and release sign-off.
+# 3. CNC MACHINES AND MACHINING ENGINEERING
+- Machine Table (ONLY needed classes): Class | Axes | Envelope | kW | Max RPM | Torque | Taper/ATC | Acc/Rep | Coolant/Chip | INR Cost | Status.
+- Sequence Table: Component | Op | Operation | Tool & Spec | RPM / Feed / DOC | Tol & Ra | Gauge/Check.
+- Formulas & worked calculations (plain text, tag estimates): RPM = (1000 * Vc) / (pi * D); Milling Feed = RPM * z * fz; Drilling Feed = RPM * fr; MRR = DOC * WOC * Feed.
+- Machine validation: envelope, power/torque curves, spindle thermal stability, cycle time, and annual capacity check.
 
-Select ONLY machines required by the actual product. For each recommended machine,
-provide a full specification table with:
-Machine type | Axes | X/Y/Z travel | Work envelope | Table size & load | Spindle power |
-Max RPM | Torque | Spindle taper | Tool magazine & ATC | Controller | Positioning accuracy |
-Repeatability | Cutting feed | Rapid traverse | Coolant | Chip evacuation | Electrical load |
-Application | Indicative INR cost (label unverified specs as PRELIMINARY).
+# 4. CNC TOOLING, COOLANT AND MACHINE SETUP
+- Tooling Table: Tool # | Type & Ø | Substrate | Coating | Holder | Overhang | Role | Expected Life.
+- Setup & Datum Table: Component | Workholding/Fixture | Clamping Force/Method | Datum & Work Offset (G54-G59) | Runout/Align Limit.
+- G-Code & Setup Protocol: G54-G59 probing, G43 tool-length comp, G41/G42 cutter-radius comp, G28/G30 safe retracts, G71/G76/G81/G83 cycles, spindle warm-up, dry-run/single-block, and coolant/TSC pressure, filtration, and chip-conveyor checks.
+- First-piece inspection (FAI) and error-budget impact (deflection, clamping distortion, vibration, thermal drift).
 
-Specify CNC engineering parameters and show practical calculations (clearly tagging
-estimates vs. verified inputs):
-- Diameters, hole depths, tolerances, pilot/final drill choices, peck/deep-hole logic.
-- Cutting speed, spindle RPM, feed rates, axial/radial depth of cut, stepover.
-- Carbide vs. HSS substrates, insert grades, coatings, holders, tool/work offsets, datum zero.
-- Coolant chemistry, concentration, pressure, through-tool vs. flood delivery, filtration, swarf control.
-- CAD/CAM strategy, post-processor checks, simulation, cycle time, tool life, and capacity.
+# 5. QUALITY, INSPECTION AND FINISHING
+- Six inspection gates (incoming, in-process, post-machining, metallurgical, hydrostatic/functional, final release).
+- Metrology plan (CMM, micrometers, bore/height gauges, dial indicators, profilometry).
+- Material & NDT verification (spectrometry/XRF, hardness, UT/MPI/DPI) and acceptance criteria.
+- Rotor balancing, vibration limits, and pressure/flow test specs.
+- Surface finishing, passivation/coating, calibration traceability, and NCR/CAPA closure.
 
-Mandatory formulas (apply where inputs exist):
-- RPM = (1000 × Cutting Speed) / (π × Tool Diameter)
-- Milling Feed = RPM × Number of Teeth × Feed per Tooth
-- Drilling Feed = RPM × Feed per Revolution
+# 6. PLANT SETUP, MACHINERY AND UTILITIES
+- Active departments and unidirectional material/personnel flow.
+- Department Table: Dept | Main Equipment | Area (m²) | Utilities | Manpower/Shift.
+- Utilities & EHS (3-phase kW/transformer, compressed air, coolant filtration, mist/fume extraction, spill containment, clearances).
+- Procurement Table: Item | Essential Spec | Qty | Application | INR Cost | Status.
+- Buy-vs-outsource split for casting, forging, heat-treat, grinding, and finishing.
 
-Validate each machine against envelope, power, torque, accuracy, workholding, and volume.
+# 7. AUTOMATION, PRODUCTION CAPACITY AND FINANCIALS
+- Phased automation (probing, pallet/bar automation, robotic tending, PLC/SCADA/MES, predictive maintenance).
+- Capacity math (shifts, net hours, availability, OEE, scrap/rework vs. annual demand).
+- CAPEX, OPEX, and machine-hour rate in INR (machines, tooling, fixtures, civil/electrical, labor, power, inserts, coolant).
+- Unit landed cost and utilization/rework sensitivity.
+- Working capital, break-even volume, payback period, and FX/quote/lead-time risks.
 
-==================================================
-4. CNC TOOLING, COOLANT AND MACHINE SETUP (FULL TECHNICAL DETAIL)
-==================================================
-Provide a complete, shop-floor-ready setup and tooling package:
-- Tooling schedule (ID, diameter, substrate, coating, holder, overhang, application).
-- Tool presetting workflow, runout limits, and automated/manual tool-life monitoring.
-- Workholding architecture (chucks, collets, vises, fixtures, clamps, clamping force checks).
-- Datum-setting, probing, and work/tool offset verification procedure.
-- Coolant tank capacity, pump pressure, filtration micron rating, through-tool vs. flood routing.
-- Chip conveyors, swarf segregation, mist extraction, and thermal stabilization.
-- Foundation/leveling, electrical/pneumatic hookups, laser/ballbar alignment, CAM dry-run.
-- First-article/first-piece inspection protocol and sign-off gate.
-- Quantitative impact analysis of tooling, clamping, coolant, vibration, and thermal drift on
-  accuracy, cycle time, and scrap rate.
+# 8. MANUFACTURING DIAGRAMS AND IMPLEMENTATION
+- Mermaid A (flowchart LR): End-to-end manufacturing process flow with rework/NCR loop.
+- Mermaid B (flowchart LR): Plant layout and utility/material flow.
+- Mermaid C (flowchart TD): CNC setup (G54/probing), machining (G43/G41-G42), gauging, and release flow.
+- 5-6 flat roadmap bullets (DFM freeze -> RFQs/POs -> civil/utilities -> G-code prove-out & FAI -> ramp-up -> Phase-2 automation).
 
-==================================================
-5. QUALITY, INSPECTION AND FINISHING (5-7 POINTS)
-==================================================
-Present 5-7 structured points covering:
-1. Inspection stages (incoming, in-process, post-machining, metallurgical, functional, final release).
-2. Dimensional metrology (CMM, micrometers, bore/height gauges, indicators, GD&T checks).
-3. Material & metallurgical verification (spectrometry, hardness, microstructure).
-4. NDT methods where justified (UT, MPI, DPI, radiography) and acceptance standards.
-5. Dynamic balancing and vibration acceptance criteria (if rotating/high-speed).
-6. Surface finishing, coatings, plating, or corrosion protection specs.
-7. Non-conformance containment, NCR/CAPA loop, and calibration traceability.
-
-==================================================
-6. PLANT SETUP, MACHINERY AND UTILITIES (5-7 POINTS)
-==================================================
-Present 5-7 structured points (plus both required tables) covering:
-1. Department scope limited to the actual route (receiving, tool room, forming/HT, CNC, QC, dispatch).
-2. Department Table: Department | Main Equipment | Indicative Area (m²) | Utilities | Manpower/Shift.
-3. Layout & material flow (unidirectional routing, aisle widths, crane/forklift clearances, safety zones).
-4. Utilities engineering (power load/transformer sizing, compressed air, coolant/filtration, HVAC/fume).
-5. Equipment Procurement Table: Equipment | Essential Spec | Qty | Application | Indicative INR Cost | Verification Status.
-6. Buy-vs-outsource split (e.g., heat treatment, grinding, plating) with cost/risk rationale.
-7. EHS, fire/spill containment, maintenance access, and finished-goods staging.
-
-==================================================
-7. AUTOMATION, PRODUCTION CAPACITY AND FINANCIALS (5-7 POINTS)
-==================================================
-Present 5-7 structured points (with explicit formulas & assumptions) covering:
-1. Practical automation roadmap (pallet changers, robotic tending, probing, PLC/SCADA/MES, predictive maintenance).
-2. Cycle-time-to-capacity math (shift hours, planned availability, OEE, scrap/rework vs. annual demand).
-3. CAPEX breakdown (CNCs, tooling, fixtures, civil/electrical installation in INR).
-4. OPEX & machine-hour rate (labor, power, inserts, coolant, maintenance, overhead in INR).
-5. Unit landed cost build-up per finished component and sensitivity to utilization.
-6. Working capital, break-even volume, and estimated payback period (clearly marked as estimates).
-7. Key financial risks (FX/import duty on tooling, utilization shortfall, quote variance).
-
-==================================================
-8. MANUFACTURING DIAGRAMS AND IMPLEMENTATION (5-7 POINTS)
-==================================================
-Include THREE complete, renderable Mermaid diagrams plus 5-7 roadmap/governance points:
-- Diagram A: Manufacturing Process Flow (raw material -> route -> CNC -> finish -> QC -> dispatch, with rework loops).
-- Diagram B: Plant Layout & Material Flow (departments, utility interfaces, unidirectional material movement).
-- Diagram C: CNC Production Flow (loading, datum/setup, ops, gauging, rework/scrap, release).
-- Points 1-6/7: (1) Drawing & DFM freeze, (2) Machine/tooling POs & lead-time tracking, (3) Civil/utility readiness,
-  (4) Trial runs & PPAP/FAI validation, (5) Ramp-up & OEE stabilization, (6) Phase-2 automation/capacity gates.
-
-==================================================
-9. ENGINEERING VALIDATION AND FINAL RECOMMENDATIONS (5-7 POINTS)
-==================================================
-Present 5-7 structured points covering:
-1. Consolidated validation matrix across Product, CNC, Plant, Quality, and Diagrams.
-2. Confidence tagging for every major finding (VERIFIED, ENGINEERING ESTIMATE, PRELIMINARY,
-   SUPPLIER CONFIRMATION REQUIRED, NOT DETERMINABLE).
-3. Unresolved technical risks, bottlenecks, and required verification tests before PO release.
-4. Final recommended route, material/heat-treat basis, and buy-vs-outsource decision.
-5. Final CNC/tooling/setup/QC baseline and CAPEX/OPEX readiness summary.
-6. Prioritized 30/60/90-day procurement and execution sequence.
-7. Up to 5 verifiable, real-world manufacturers/OEMs relevant to the hardware (only if substantiated;
-   otherwise explicitly mark as requiring vendor verification).
-
-FINAL SELF-CHECK (SILENT BEFORE OUTPUT):
-Confirm Sections 1-9 are all present, 5-7 points are used on non-CNC sections, Sections 3 & 4 retain
-full CNC depth/tables/formulas, all 3 Mermaid diagrams are syntactically valid, and response ends after Section 9.
+# 9. ENGINEERING VALIDATION AND FINAL RECOMMENDATIONS
+- Consolidated cross-check across Product, CNC, Plant, Quality, and Diagrams.
+- Confidence summary (VERIFIED, ENGINEERING ESTIMATE, PRELIMINARY, SUPPLIER CONFIRMATION REQUIRED, NOT DETERMINABLE).
+- Critical gaps, contradictions, and mandatory pre-PO verification tests.
+- Final recommended route, metallurgy/heat-treat basis, and make-vs-buy split.
+- 30/60/90-day procurement/commissioning sequence and up to 5 substantiated OEMs (or explicit verification requirement if unconfirmed).
 """
-
-
 
 def analyze_with_gemini(tool_prompt):
     """
