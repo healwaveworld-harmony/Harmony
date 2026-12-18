@@ -1352,10 +1352,10 @@ def send_email(to_email, subject, body, attachment=None, filename="Report.pdf"):
         )
 
 
-
 # ============================================================
 # HARMONY BUSINESS INTELLIGENCE V12
 # COMPLETE FILE UPLOAD + OCR MODULE
+# PDF / DOCX / TXT / JPG / JPEG / PNG / TIFF / XLSX
 # ============================================================
 
 import os
@@ -1366,16 +1366,16 @@ import platform
 import streamlit as st
 import pytesseract
 import pdfplumber
-import fitz  # PyMuPDF
+import fitz
 import pandas as pd
 
 from docx import Document
-from PIL import Image, ImageOps, ImageEnhance
+from PIL import Image, ImageOps, ImageEnhance, ImageSequence
 
 
 # ============================================================
 # TESSERACT DETECTION
-# Windows Desktop + Streamlit Cloud (Linux)
+# WINDOWS + STREAMLIT CLOUD
 # ============================================================
 
 def configure_tesseract():
@@ -1394,6 +1394,7 @@ def configure_tesseract():
         ]
 
         for path in candidates:
+
             if os.path.exists(path):
                 executable = path
                 break
@@ -1417,82 +1418,122 @@ TESSERACT_READY = configure_tesseract()
 
 print("Tesseract available:", TESSERACT_READY)
 
-if TESSERACT_READY:
-    print(
-        "Tesseract executable:",
-        pytesseract.pytesseract.tesseract_cmd
-    )
-
 
 # ============================================================
-# IMAGE OCR - PILLOW ONLY
-# No OpenCV / No libGL dependency
+# IMAGE OCR
+# JPG / JPEG / PNG / TIFF
 # ============================================================
 
 def ocr_image(img):
 
     try:
 
-        # Accept PIL image or file-like object
+        if not TESSERACT_READY:
+            raise RuntimeError("Tesseract OCR is not available.")
+
         if not isinstance(img, Image.Image):
             img = Image.open(img)
 
-        # Correct image orientation
+        # Correct orientation
         img = ImageOps.exif_transpose(img)
 
-        # Convert to grayscale
+        # Grayscale
         img = img.convert("L")
 
         # Improve contrast
         img = ImageOps.autocontrast(img)
-
         img = ImageEnhance.Contrast(img).enhance(1.5)
 
-        # Upscale small images without distorting aspect ratio
+        # Upscale small images
         max_dimension = max(img.size)
 
         if max_dimension < 2200:
 
             scale = 2200 / max_dimension
 
-            new_width = int(img.width * scale)
-            new_height = int(img.height * scale)
-
             img = img.resize(
-                (new_width, new_height),
+                (
+                    int(img.width * scale),
+                    int(img.height * scale)
+                ),
                 Image.Resampling.LANCZOS
             )
 
-        # Tesseract configuration
+        # OCR configuration
         custom_config = r"--oem 3 --psm 6"
 
-        # Run OCR
         text = pytesseract.image_to_string(
             img,
             lang="eng",
             config=custom_config
         )
 
-        text = " ".join(text.split())
-
-        if not text.strip():
-            return ""
-
         return text.strip()
 
     except Exception as e:
 
-        st.error(
-            f"❌ Image OCR failed: {e}"
+        st.error(f"Image OCR failed: {e}")
+        return ""
+
+
+# ============================================================
+# TIFF OCR
+# SINGLE-PAGE + MULTI-PAGE TIFF
+# ============================================================
+
+def ocr_tiff(tiff_file):
+
+    full_text = []
+
+    try:
+
+        if not TESSERACT_READY:
+            raise RuntimeError("Tesseract OCR is not available.")
+
+        tiff_bytes = io.BytesIO(
+            tiff_file.getvalue()
         )
 
+        img = Image.open(tiff_bytes)
+
+        try:
+
+            total_pages = getattr(img, "n_frames", 1)
+
+            for index in range(total_pages):
+
+                img.seek(index)
+
+                page_image = img.copy()
+
+                try:
+
+                    page_text = ocr_image(page_image)
+
+                    full_text.append(
+                        f"\n--- Page {index + 1} (TIFF OCR) ---\n"
+                        f"{page_text}"
+                    )
+
+                finally:
+
+                    page_image.close()
+
+        finally:
+
+            img.close()
+
+        return "\n\n".join(full_text).strip()
+
+    except Exception as e:
+
+        st.error(f"TIFF OCR failed: {e}")
         return ""
 
 
 # ============================================================
 # PDF OCR
-# Supports Digital PDFs + Scanned PDFs + Mixed PDFs
-# Uses PyMuPDF instead of Poppler for rendering
+# DIGITAL + SCANNED + MIXED PDF
 # ============================================================
 
 def ocr_pdf(pdf_file):
@@ -1501,15 +1542,15 @@ def ocr_pdf(pdf_file):
 
     try:
 
-        # Streamlit UploadedFile -> bytes
+        if not TESSERACT_READY:
+            raise RuntimeError("Tesseract OCR is not available.")
+
         pdf_bytes = pdf_file.getvalue()
 
-        # Open PDF for native text extraction
         with pdfplumber.open(
             io.BytesIO(pdf_bytes)
         ) as pdf:
 
-            # Open same PDF for scanned page rendering
             document = fitz.open(
                 stream=pdf_bytes,
                 filetype="pdf"
@@ -1519,7 +1560,6 @@ def ocr_pdf(pdf_file):
 
                 for index, page in enumerate(pdf.pages):
 
-                    # Extract selectable digital text
                     page_text = page.extract_text() or ""
 
                     if len(page_text.strip()) >= 30:
@@ -1531,24 +1571,26 @@ def ocr_pdf(pdf_file):
 
                     else:
 
-                        # Scanned page or page with little text
                         pdf_page = document[index]
 
-                        # Render page at 2x resolution
                         pix = pdf_page.get_pixmap(
                             matrix=fitz.Matrix(2, 2),
                             alpha=False
                         )
 
-                        # Convert rendered page to PIL image
                         image = Image.frombytes(
                             "RGB",
                             [pix.width, pix.height],
                             pix.samples
                         )
 
-                        # OCR scanned page
-                        scanned_text = ocr_image(image)
+                        try:
+
+                            scanned_text = ocr_image(image)
+
+                        finally:
+
+                            image.close()
 
                         full_text.append(
                             f"\n--- Page {index + 1} (OCR) ---\n"
@@ -1563,10 +1605,7 @@ def ocr_pdf(pdf_file):
 
     except Exception as e:
 
-        st.error(
-            f"❌ PDF OCR failed: {e}"
-        )
-
+        st.error(f"PDF OCR failed: {e}")
         return ""
 
 
@@ -1580,8 +1619,10 @@ tab1, tab2 = st.tabs([
 ])
 
 
+
 # ============================================================
 # TAB 1 - FILE UPLOAD
+# PDF / DOCX / TXT / JPG / JPEG / PNG / TIFF / XLSX
 # ============================================================
 
 with tab1:
@@ -1595,8 +1636,11 @@ with tab1:
             "jpg",
             "jpeg",
             "png",
+            "tif",
+            "tiff",
             "xlsx"
-        ]
+        ],
+        key="harmony_file_upload"
     )
 
     extracted_text = ""
@@ -1604,7 +1648,7 @@ with tab1:
     if uploaded_file:
 
         file_type = (
-            uploaded_file.name.split(".")[-1].lower()
+            uploaded_file.name.rsplit(".", 1)[-1].lower()
         )
 
         try:
@@ -1633,12 +1677,14 @@ with tab1:
 
                 doc = Document(docx_bytes)
 
-                extracted_text = "\n".join(
-                    para.text
-                    for para in doc.paragraphs
-                )
+                doc_parts = []
 
-                # Also extract table content
+                for para in doc.paragraphs:
+
+                    if para.text.strip():
+                        doc_parts.append(para.text)
+
+                # Extract tables
                 for table in doc.tables:
 
                     for row in table.rows:
@@ -1648,9 +1694,9 @@ with tab1:
                             for cell in row.cells
                         )
 
-                        extracted_text += (
-                            "\n" + row_text
-                        )
+                        doc_parts.append(row_text)
+
+                extracted_text = "\n".join(doc_parts)
 
             # ------------------------------------------------
             # TXT
@@ -1667,7 +1713,7 @@ with tab1:
                 )
 
             # ------------------------------------------------
-            # IMAGE OCR
+            # JPG / JPEG / PNG
             # ------------------------------------------------
 
             elif file_type in [
@@ -1685,6 +1731,25 @@ with tab1:
                 with st.spinner("Processing image OCR..."):
 
                     extracted_text = ocr_image(img)
+
+                img.close()
+
+            # ------------------------------------------------
+            # TIFF - SINGLE + MULTI-PAGE
+            # ------------------------------------------------
+
+            elif file_type in [
+                "tif",
+                "tiff"
+            ]:
+
+                with st.spinner(
+                    "Processing TIFF image pages..."
+                ):
+
+                    extracted_text = ocr_tiff(
+                        uploaded_file
+                    )
 
             # ------------------------------------------------
             # XLSX - ALL SHEETS
@@ -1730,41 +1795,45 @@ with tab1:
                 except Exception as e:
 
                     st.error(
-                        f"❌ Excel Read Error: {e}"
+                        f"Excel Read Error: {e}"
                     )
 
                     extracted_text = ""
 
             # ------------------------------------------------
-            # DISPLAY EXTRACTION STATUS
+            # EXTRACTION STATUS
             # ------------------------------------------------
 
             if extracted_text.strip():
 
                 st.success(
-                    "✅ File content extracted successfully."
+                    "File content extracted successfully."
                 )
 
                 st.caption(
-                    f"Extracted characters: {len(extracted_text):,}"
+                    f"Extracted characters: "
+                    f"{len(extracted_text):,}"
                 )
 
             else:
 
                 st.warning(
                     "No readable text was extracted. "
-                    "Check the document quality or OCR availability."
+                    "Check document quality or OCR availability."
                 )
 
         except Exception as e:
 
             st.error(
-                f"❌ File Processing Error: {e}"
+                f"File Processing Error: {e}"
             )
 
             extracted_text = ""
 
-        # Populate Harmony input
+        # ----------------------------------------------------
+        # POPULATE HARMONY INPUT
+        # ----------------------------------------------------
+
         st.session_state["input_text"] = extracted_text
 
 
