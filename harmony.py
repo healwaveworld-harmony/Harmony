@@ -4105,7 +4105,7 @@ def analyze_with_gemini(tool_prompt):
                         json={
                             "model": model_name,
                             "messages": [{"role": "user", "content": prompt_text}],
-                            "max_tokens": 3300
+                            "max_tokens": 3600
                         },
                         timeout=timeout
                     )
