@@ -3914,10 +3914,84 @@ including all three diagrams and the final engineering validation.
 Engineering accuracy and complete section coverage are more
 important than lengthy explanations.
 
-FINAL RULE:
+
+==================================================
+OUTPUT CONTROL - COMPLETE REPORT PRIORITY
+==================================================
+
+OUTPUT LIMIT: 3,900 TOKENS.
+
+MANDATORY:
+Complete all nine numbered sections in ONE response.
+Do not spend the entire output budget on early sections.
+
+SECTION PRIORITIES:
+1. Product engineering: concise.
+2. Tooling and metallurgy: concise but technically complete.
+3. CNC machining engineering: highest detail.
+4. CNC tooling, coolant and setup: high detail.
+5. Quality and inspection: concise.
+6. Plant setup: compact tables only.
+7. Automation and financials: concise.
+8. Three complete Mermaid diagrams and roadmap.
+9. Engineering validation: mandatory final section.
+
+TOKEN ALLOCATION:
+Section 1: 200 tokens.
+Section 2: 250 tokens.
+Section 3: 850 tokens.
+Section 4: 400 tokens.
+Section 5: 250 tokens.
+Section 6: 350 tokens.
+Section 7: 250 tokens.
+Section 8: 450 tokens.
+Section 9: 350 tokens.
+
+These are approximate limits, not permission to omit essential details.
+
+PLANT SETUP REDUCTION:
+- Use one department-area-equipment table.
+- Use one compact utilities table.
+- Combine procurement with the plant equipment table.
+- Do not repeat CNC machine specifications from Section 3.
+- Avoid lengthy building, administration and storage descriptions.
+- Include essential floor area, material flow, utilities,
+  maintenance clearance and manpower.
+
+CNC PRIORITIES:
+Never remove:
+- Machine type, axes, travel and work envelope.
+- Spindle power, RPM, torque and controller.
+- Drill diameter and hole depth.
+- RPM, cutting speed and feed calculations.
+- Tooling, workholding and machining sequence.
+- Coolant delivery, filtration and chip evacuation.
+- Machine setup, offsets and first-piece validation.
+
+ENGINEERING VALIDATION:
+Check all dimensions, tolerances, machine specifications,
+production capacity and calculations for contradictions.
+Do not accept supplier claims without evidence.
+Do not present estimates as verified specifications.
+
+DIAGRAMS:
+Provide three compact, valid and complete Mermaid diagrams.
+Do not repeat lengthy descriptions already covered in Sections 1–7.
+
+FINAL COMPLETENESS:
+Before submitting, verify that all nine headings exist.
+Section 9 must always contain engineering checks and final recommendations.
+
+If space becomes limited, shorten explanations and secondary examples.
+Never omit a numbered section, diagram or final validation.
+
+END REPORT ONLY AFTER SECTION 9 IS COMPLETE.
+
+==================================================
+FINAL RULE
+==================================================
 Never manufacture certainty or present assumptions as verified facts.
 """
-
 
 def analyze_with_gemini(tool_prompt):
     """
